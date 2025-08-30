@@ -1,6 +1,5 @@
-use embassy_time::{Duration, Timer};
+use defmt::error;
 use esp_hal::{uart::Uart, Async};
-use defmt::{info, error};
 
 use crate::TARGETS;
 

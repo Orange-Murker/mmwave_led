@@ -1,5 +1,4 @@
 use embassy_time::{Duration, Timer};
-use defmt::info;
 use libm::floorf;
 use palette::{rgb::Rgb, Hsl, IntoColor, ShiftHue, Srgb};
 
@@ -13,7 +12,6 @@ const MAX_LIGHTNESS: f32 = 0.5;
 
 // Higher means less smoothing
 const ALPHA: f32 = 0.9;
-
 
 // Positioning
 const TOP_LEDS_START: usize = 206;
@@ -34,7 +32,8 @@ pub async fn effects_task() {
     loop {
         let targets = critical_section::with(|cs| *TARGETS.borrow_ref_mut(cs));
 
-        let avg_target_speed = targets.iter().map(|x| x.speed as f32).sum::<f32>() / TARGET_NUM as f32;
+        let avg_target_speed =
+            targets.iter().map(|x| x.speed as f32).sum::<f32>() / TARGET_NUM as f32;
 
         // Exponential moving average
         let smooth_speed = (ALPHA * avg_target_speed) + (1.0 - ALPHA) * previous_avg_target_speed;
@@ -57,21 +56,22 @@ pub async fn effects_task() {
             }
 
             // Clear
-            colours[TOP_LEDS_START..TOP_LEDS_START+TOP_LEDS].copy_from_slice(&[Srgb::new(0, 0, 0); TOP_LEDS]);
+            colours[TOP_LEDS_START..TOP_LEDS_START + TOP_LEDS]
+                .copy_from_slice(&[Srgb::new(0, 0, 0); TOP_LEDS]);
 
             for target in targets {
                 if target.y < 4000 {
                     let x = target.x as f32;
-                    let pos = OUTPUT_START + floorf(SLOPE * (x - INPUT_START) + 0.5).clamp(OUTPUT_START, OUTPUT_END);
+                    let pos = OUTPUT_START
+                        + floorf(SLOPE * (x - INPUT_START) + 0.5).clamp(OUTPUT_START, OUTPUT_END);
 
                     let fill_start = (pos - 2.0).clamp(OUTPUT_START, OUTPUT_END) as usize;
                     let fill_end = (pos + 2.0).clamp(OUTPUT_START, OUTPUT_END) as usize;
-                    for i in  fill_start..=fill_end {
+                    for i in fill_start..=fill_end {
                         colours[TOP_LEDS_START + i] = Rgb::new(255, 255, 255);
                     }
                 }
             }
-
 
             // info!("Position x {} y {}", targets[0].x, targets[0].y);
         });
